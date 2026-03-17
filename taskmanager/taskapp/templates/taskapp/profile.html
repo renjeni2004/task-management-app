@@ -1,0 +1,64 @@
+{% extends 'taskapp/base.html' %}
+{% block title %}Profile — TaskFlow{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:600px;">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a href="{% url 'dashboard' %}" class="btn btn-ghost"><i class="bi bi-arrow-left"></i></a>
+    <h4 class="mb-0 fw-700" style="font-family:'Syne',sans-serif;">Profile</h4>
+  </div>
+
+  <!-- Avatar + Info -->
+  <div class="card p-4 mb-4 text-center">
+    <div class="mx-auto mb-3 d-flex align-items-center justify-content-center"
+      style="width:80px;height:80px;border-radius:50%;background:rgba(124,106,247,.2);font-size:2rem;color:var(--accent);">
+      <i class="bi bi-person"></i>
+    </div>
+    <h5 class="fw-700" style="font-family:'Syne',sans-serif;">{{ user.username }}</h5>
+    <p style="color:var(--muted)">{{ user.email }}</p>
+    <p class="small mb-0" style="color:var(--muted)">Member since {{ user.date_joined|date:"F Y" }}</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-4">
+      <div class="card p-3 text-center">
+        <div class="fw-700 fs-4" style="font-family:'Syne',sans-serif;color:var(--accent)">{{ total }}</div>
+        <div class="small" style="color:var(--muted)">Total</div>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="card p-3 text-center">
+        <div class="fw-700 fs-4" style="font-family:'Syne',sans-serif;color:var(--done)">{{ done_count }}</div>
+        <div class="small" style="color:var(--muted)">Done</div>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="card p-3 text-center">
+        <div class="fw-700 fs-4" style="font-family:'Syne',sans-serif;color:var(--urgent)">{{ overdue_count }}</div>
+        <div class="small" style="color:var(--muted)">Overdue</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Password -->
+  <div class="card p-4">
+    <h6 class="fw-700 mb-3" style="font-family:'Syne',sans-serif;">Change Password</h6>
+    <form method="post" action="{% url 'change_password' %}">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label">Current Password</label>
+        <input type="password" name="old_password" class="form-control" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">New Password</label>
+        <input type="password" name="new_password1" class="form-control" required>
+      </div>
+      <div class="mb-4">
+        <label class="form-label">Confirm New Password</label>
+        <input type="password" name="new_password2" class="form-control" required>
+      </div>
+      <button type="submit" class="btn btn-accent px-4">Update Password</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,614 @@
+/* ============================================================
+   TaskFlow — Main Stylesheet
+   ============================================================ */
+
+/* ---------- CSS Variables (Theme) ---------- */
+:root {
+  --bg: #0d0f14;
+  --surface: #151820;
+  --card: #1c2030;
+  --border: #252a3a;
+  --accent: #7c6af7;
+  --accent2: #f76a6a;
+  --accent3: #6af7c6;
+  --text: #e8eaf0;
+  --muted: #6b7280;
+  --todo: #f59e0b;
+  --progress: #6366f1;
+  --done: #10b981;
+  --urgent: #ef4444;
+  --high: #f97316;
+  --medium: #eab308;
+  --low: #22c55e;
+}
+
+/* ---------- Reset & Base ---------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Syne', sans-serif;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent);
+  opacity: 0.85;
+}
+
+/* ---------- Scrollbar ---------- */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+/* ============================================================
+   NAVBAR
+   ============================================================ */
+.navbar {
+  background: var(--surface) !important;
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 1.5rem;
+}
+
+.navbar-brand {
+  color: var(--accent) !important;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.4rem;
+  letter-spacing: -0.5px;
+}
+
+.navbar-brand span {
+  color: var(--text);
+}
+
+.nav-link {
+  color: var(--muted) !important;
+  transition: color 0.2s;
+}
+
+.nav-link:hover {
+  color: var(--text) !important;
+}
+
+.nav-link.active {
+  color: var(--accent) !important;
+}
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.card-header {
+  background: transparent;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ---------- Stat Cards ---------- */
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.25rem;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px rgba(124, 106, 247, 0.15);
+}
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+
+/* ---------- Task Cards ---------- */
+.task-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.75rem;
+  transition: transform 0.2s, border-color 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.task-card:hover {
+  transform: translateX(4px);
+  border-color: var(--accent);
+}
+
+/* Priority left border stripe */
+.task-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  border-radius: 4px 0 0 4px;
+}
+
+.task-card.priority-urgent::before { background: var(--urgent); }
+.task-card.priority-high::before   { background: var(--high); }
+.task-card.priority-medium::before { background: var(--medium); }
+.task-card.priority-low::before    { background: var(--low); }
+
+/* ---------- Chart Cards (Analytics) ---------- */
+.chart-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.5rem;
+}
+
+/* ============================================================
+   BADGES
+   ============================================================ */
+.badge-todo {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--todo);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.badge-in_progress {
+  background: rgba(99, 102, 241, 0.15);
+  color: #818cf8;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+}
+
+.badge-done {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--done);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.badge-urgent { background: rgba(239, 68, 68, 0.15);  color: var(--urgent); }
+.badge-high   { background: rgba(249, 115, 22, 0.15); color: var(--high); }
+.badge-medium { background: rgba(234, 179, 8, 0.15);  color: var(--medium); }
+.badge-low    { background: rgba(34, 197, 94, 0.15);  color: var(--low); }
+
+/* ============================================================
+   FORMS
+   ============================================================ */
+.form-control,
+.form-select {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text) !important;
+  border-radius: 10px !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(124, 106, 247, 0.2) !important;
+}
+
+.form-control::placeholder {
+  color: var(--muted) !important;
+}
+
+.form-label {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-bottom: 0.4rem;
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn-accent {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.btn-accent:hover {
+  opacity: 0.9;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.btn-outline-accent {
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  border-radius: 10px;
+  background: transparent;
+}
+
+.btn-outline-accent:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.btn-ghost:hover {
+  color: var(--text);
+  background: var(--border);
+}
+
+/* ============================================================
+   MODALS
+   ============================================================ */
+.modal-content {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--text);
+}
+
+.modal-header {
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-footer {
+  border-top: 1px solid var(--border);
+}
+
+.btn-close {
+  filter: invert(1);
+}
+
+/* ============================================================
+   ALERTS & TOASTS
+   ============================================================ */
+.alert {
+  border-radius: 12px;
+  border: none;
+}
+
+.alert-success { background: rgba(16, 185, 129, 0.15); color: var(--done); }
+.alert-danger  { background: rgba(239, 68, 68, 0.15);  color: var(--urgent); }
+.alert-warning { background: rgba(245, 158, 11, 0.15); color: var(--todo); }
+
+.toast-container {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 9999;
+}
+
+/* ============================================================
+   DROPDOWN
+   ============================================================ */
+.dropdown-menu {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.dropdown-item {
+  color: var(--text);
+  border-radius: 8px;
+}
+
+.dropdown-item:hover {
+  background: var(--border);
+  color: var(--text);
+}
+
+.dropdown-divider {
+  border-color: var(--border);
+}
+
+/* ============================================================
+   FILTER PILLS
+   ============================================================ */
+.filter-pill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  padding: 0.35rem 1rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.filter-pill:hover,
+.filter-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+}
+
+.empty-state .empty-icon {
+  font-size: 4rem;
+  opacity: 0.3;
+  display: block;
+  margin-bottom: 1rem;
+}
+
+/* ============================================================
+   TASK LIST HELPERS
+   ============================================================ */
+.task-title-done {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+/* ============================================================
+   KANBAN BOARD
+   ============================================================ */
+.kanban-wrapper {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  padding-bottom: 1rem;
+  min-height: calc(100vh - 220px);
+}
+
+.kanban-col {
+  min-width: 300px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.kanban-col-header {
+  padding: 0.85rem 1rem;
+  border-radius: 14px 14px 0 0;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kanban-col-body {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 14px 14px;
+  flex: 1;
+  padding: 0.75rem;
+  min-height: 200px;
+  transition: background 0.2s;
+}
+
+.kanban-col-body.drag-over {
+  background: rgba(124, 106, 247, 0.08);
+  border-color: var(--accent);
+}
+
+.kanban-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.6rem;
+  cursor: grab;
+  transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+  position: relative;
+}
+
+.kanban-card:active {
+  cursor: grabbing;
+}
+
+.kanban-card.dragging {
+  opacity: 0.4;
+  transform: rotate(2deg);
+}
+
+.kanban-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.kanban-card .priority-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Kanban column header colors */
+.col-todo .kanban-col-header {
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--todo);
+  border-bottom: 2px solid rgba(245, 158, 11, 0.3);
+}
+
+.col-in_progress .kanban-col-header {
+  background: rgba(99, 102, 241, 0.12);
+  color: #818cf8;
+  border-bottom: 2px solid rgba(99, 102, 241, 0.3);
+}
+
+.col-done .kanban-col-header {
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--done);
+  border-bottom: 2px solid rgba(16, 185, 129, 0.3);
+}
+
+.count-badge {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 2px 10px;
+  font-size: 0.8rem;
+}
+
+.add-card-btn {
+  width: 100%;
+  background: transparent;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 0.25rem;
+}
+
+.add-card-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ============================================================
+   ANALYTICS
+   ============================================================ */
+.metric-big {
+  font-family: 'Syne', sans-serif;
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.progress-bar-custom {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 1s ease;
+}
+
+.overdue-badge {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--urgent);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 10px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+/* ============================================================
+   AUTH PAGES (Login / Register)
+   ============================================================ */
+.auth-bg {
+  background: radial-gradient(
+    ellipse at 60% 20%,
+    rgba(124, 106, 247, 0.12) 0%,
+    transparent 60%
+  ),
+  var(--bg);
+}
+
+/* ============================================================
+   PROFILE PAGE
+   ============================================================ */
+.avatar-circle {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(124, 106, 247, 0.2);
+  font-size: 2rem;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+/* ============================================================
+   UTILITY HELPERS
+   ============================================================ */
+.text-accent  { color: var(--accent) !important; }
+.text-done    { color: var(--done) !important; }
+.text-urgent  { color: var(--urgent) !important; }
+.text-todo    { color: var(--todo) !important; }
+.text-muted-custom { color: var(--muted) !important; }
+
+.bg-accent-soft  { background: rgba(124, 106, 247, 0.15); }
+.bg-done-soft    { background: rgba(16, 185, 129, 0.15); }
+.bg-urgent-soft  { background: rgba(239, 68, 68, 0.15); }
+.bg-todo-soft    { background: rgba(245, 158, 11, 0.15); }
+
+.border-accent { border-color: var(--accent) !important; }
+.border-custom { border-color: var(--border) !important; }
+
+.rounded-custom { border-radius: 14px !important; }
+.rounded-pill-custom { border-radius: 50px !important; }
+
+.section-label {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   RESPONSIVE TWEAKS
+   ============================================================ */
+@media (max-width: 768px) {
+  .kanban-wrapper {
+    flex-direction: column;
+  }
+
+  .kanban-col {
+    min-width: unset;
+  }
+
+  .stat-card {
+    padding: 1rem;
+  }
+
+  .metric-big {
+    font-size: 2rem;
+  }
+}

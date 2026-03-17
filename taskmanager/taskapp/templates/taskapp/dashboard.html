@@ -1,0 +1,309 @@
+{% extends 'taskapp/base.html' %}
+{% block title %}Dashboard — TaskFlow{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="max-width:1400px; padding:2rem 1.5rem;">
+
+  <!-- Header -->
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+    <div>
+      <h2 class="fw-800 mb-1" style="font-family:'Syne',sans-serif;">My Workspace</h2>
+      <p class="text-muted mb-0 small">{{ total }} total tasks</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'kanban' %}" class="btn btn-ghost btn-sm"><i class="bi bi-kanban me-1"></i>Kanban</a>
+      <a href="{% url 'analytics' %}" class="btn btn-ghost btn-sm"><i class="bi bi-bar-chart me-1"></i>Analytics</a>
+      <button class="btn btn-accent px-4 py-2" data-bs-toggle="modal" data-bs-target="#addTaskModal">
+        <i class="bi bi-plus-lg me-2"></i>New Task
+      </button>
+    </div>
+  </div>
+
+  <!-- Overdue Alert -->
+  {% if overdue_count %}
+  <div class="alert d-flex align-items-center gap-3 mb-4" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:14px;color:var(--urgent);">
+    <i class="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0"></i>
+    <div>
+      <strong>{{ overdue_count }} overdue task{{ overdue_count|pluralize }}!</strong>
+      <span style="color:var(--muted);"> — </span>
+      <a href="{% url 'analytics' %}" style="color:var(--urgent);text-decoration:underline;">View overdue tasks →</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Stats Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="d-flex align-items-center gap-3">
+          <div class="stat-icon" style="background:rgba(245,158,11,.15);color:var(--todo)"><i class="bi bi-circle"></i></div>
+          <div>
+            <div class="fw-700 fs-4" style="font-family:'Syne',sans-serif;">{{ todo_count }}</div>
+            <div class="small" style="color:var(--muted)">To Do</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="d-flex align-items-center gap-3">
+          <div class="stat-icon" style="background:rgba(99,102,241,.15);color:#818cf8"><i class="bi bi-arrow-repeat"></i></div>
+          <div>
+            <div class="fw-700 fs-4" style="font-family:'Syne',sans-serif;">{{ in_progress_count }}</div>
+            <div class="small" style="color:var(--muted)">In Progress</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="d-flex align-items-center gap-3">
+          <div class="stat-icon" style="background:rgba(16,185,129,.15);color:var(--done)"><i class="bi bi-check2-all"></i></div>
+          <div>
+            <div class="fw-700 fs-4" style="font-family:'Syne',sans-serif;">{{ done_count }}</div>
+            <div class="small" style="color:var(--muted)">Done</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="d-flex align-items-center gap-3">
+          <div class="stat-icon" style="background:rgba(239,68,68,.15);color:var(--urgent)"><i class="bi bi-exclamation-triangle"></i></div>
+          <div>
+            <div class="fw-700 fs-4" style="font-family:'Syne',sans-serif;">{{ urgent_count }}</div>
+            <div class="small" style="color:var(--muted)">Urgent</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Sidebar -->
+    <div class="col-lg-3">
+      <!-- Filters Card -->
+      <div class="card p-3 mb-3">
+        <h6 class="fw-700 mb-3" style="font-family:'Syne',sans-serif;color:var(--muted);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;">Filter by Status</h6>
+        <div class="d-flex flex-column gap-1">
+          <a href="?" class="filter-pill {% if not status_filter %}active{% endif %}"><i class="bi bi-grid me-2"></i>All Tasks</a>
+          <a href="?status=todo{% if priority_filter %}&priority={{ priority_filter }}{% endif %}" class="filter-pill {% if status_filter == 'todo' %}active{% endif %}"><i class="bi bi-circle me-2"></i>To Do</a>
+          <a href="?status=in_progress{% if priority_filter %}&priority={{ priority_filter }}{% endif %}" class="filter-pill {% if status_filter == 'in_progress' %}active{% endif %}"><i class="bi bi-arrow-repeat me-2"></i>In Progress</a>
+          <a href="?status=done{% if priority_filter %}&priority={{ priority_filter }}{% endif %}" class="filter-pill {% if status_filter == 'done' %}active{% endif %}"><i class="bi bi-check2-all me-2"></i>Done</a>
+        </div>
+      </div>
+
+      <div class="card p-3 mb-3">
+        <h6 class="fw-700 mb-3" style="font-family:'Syne',sans-serif;color:var(--muted);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;">Filter by Priority</h6>
+        <div class="d-flex flex-column gap-1">
+          <a href="?{% if status_filter %}status={{ status_filter }}{% endif %}" class="filter-pill {% if not priority_filter %}active{% endif %}">All Priorities</a>
+          <a href="?priority=urgent{% if status_filter %}&status={{ status_filter }}{% endif %}" class="filter-pill {% if priority_filter == 'urgent' %}active{% endif %}"><span style="color:var(--urgent)">●</span> Urgent</a>
+          <a href="?priority=high{% if status_filter %}&status={{ status_filter }}{% endif %}" class="filter-pill {% if priority_filter == 'high' %}active{% endif %}"><span style="color:var(--high)">●</span> High</a>
+          <a href="?priority=medium{% if status_filter %}&status={{ status_filter }}{% endif %}" class="filter-pill {% if priority_filter == 'medium' %}active{% endif %}"><span style="color:var(--medium)">●</span> Medium</a>
+          <a href="?priority=low{% if status_filter %}&status={{ status_filter }}{% endif %}" class="filter-pill {% if priority_filter == 'low' %}active{% endif %}"><span style="color:var(--low)">●</span> Low</a>
+        </div>
+      </div>
+
+      <!-- Categories -->
+      <div class="card p-3">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h6 class="fw-700 mb-0" style="font-family:'Syne',sans-serif;color:var(--muted);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;">Categories</h6>
+          <button class="btn btn-ghost btn-sm py-0 px-2" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+            <i class="bi bi-plus"></i>
+          </button>
+        </div>
+        {% if categories %}
+        <div class="d-flex flex-column gap-1">
+          {% for cat in categories %}
+          <div class="d-flex align-items-center justify-content-between">
+            <a href="?category={{ cat.id }}" class="filter-pill flex-grow-1 {% if category_filter == cat.id|stringformat:'s' %}active{% endif %}">
+              <span style="color:{{ cat.color }}">●</span> {{ cat.name }}
+            </a>
+            <form method="post" action="{% url 'delete_category' cat.id %}" class="ms-1" onsubmit="return confirm('Delete this category?')">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-ghost btn-sm py-0 px-1" style="font-size:.75rem;color:var(--muted)"><i class="bi bi-trash"></i></button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="small mb-0" style="color:var(--muted)">No categories yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Main Task List -->
+    <div class="col-lg-9">
+      <!-- Search -->
+      <div class="mb-3">
+        <form method="get" class="d-flex gap-2">
+          {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+          {% if priority_filter %}<input type="hidden" name="priority" value="{{ priority_filter }}">{% endif %}
+          <input type="text" name="q" value="{{ search_q }}" class="form-control" placeholder="Search tasks...">
+          <button type="submit" class="btn btn-ghost px-3"><i class="bi bi-search"></i></button>
+          {% if search_q %}<a href="?" class="btn btn-ghost px-3"><i class="bi bi-x-lg"></i></a>{% endif %}
+        </form>
+      </div>
+
+      {% if tasks %}
+        {% for task in tasks %}
+        <div class="task-card priority-{{ task.priority }}" id="task-{{ task.id }}">
+          <div class="d-flex align-items-start gap-3">
+            <!-- Status toggle checkbox -->
+            <div class="mt-1">
+              <input type="checkbox" class="form-check-input task-check" data-id="{{ task.id }}"
+                style="width:18px;height:18px;border-radius:50%;cursor:pointer;border-color:var(--border);background:transparent;"
+                {% if task.status == 'done' %}checked{% endif %}>
+            </div>
+
+            <!-- Task info -->
+            <div class="flex-grow-1 min-w-0">
+              <div class="d-flex align-items-start justify-content-between gap-2 flex-wrap">
+                <div>
+                  <h6 class="mb-1 fw-600 {% if task.status == 'done' %}task-title-done{% endif %}" style="font-family:'Syne',sans-serif;">
+                    {{ task.title }}
+                  </h6>
+                  {% if task.description %}
+                  <p class="small mb-2" style="color:var(--muted)">{{ task.description|truncatechars:90 }}</p>
+                  {% endif %}
+                  <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="badge badge-{{ task.status }} rounded-pill px-2 py-1" style="font-size:.72rem;">
+                      {% if task.status == 'todo' %}<i class="bi bi-circle me-1"></i>To Do
+                      {% elif task.status == 'in_progress' %}<i class="bi bi-arrow-repeat me-1"></i>In Progress
+                      {% else %}<i class="bi bi-check2 me-1"></i>Done{% endif %}
+                    </span>
+                    <span class="badge badge-{{ task.priority }} rounded-pill px-2 py-1" style="font-size:.72rem;">
+                      {{ task.get_priority_display }}
+                    </span>
+                    {% if task.category %}
+                    <span class="badge rounded-pill px-2 py-1" style="background:{{ task.category.color }}22;color:{{ task.category.color }};font-size:.72rem;border:1px solid {{ task.category.color }}44;">
+                      {{ task.category.name }}
+                    </span>
+                    {% endif %}
+                    {% if task.due_date %}
+                    <span class="small" style="color:var(--muted)"><i class="bi bi-calendar3 me-1"></i>{{ task.due_date }}</span>
+                    {% endif %}
+                  </div>
+                </div>
+                <!-- Actions -->
+                <div class="d-flex gap-1 flex-shrink-0">
+                  <div class="dropdown">
+                    <button class="btn btn-ghost btn-sm" data-bs-toggle="dropdown" title="Change Status">
+                      <i class="bi bi-arrow-left-right"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                      <li><h6 class="dropdown-header small">Change Status</h6></li>
+                      <li><a class="dropdown-item status-change" href="#" data-id="{{ task.id }}" data-status="todo"><i class="bi bi-circle me-2" style="color:var(--todo)"></i>To Do</a></li>
+                      <li><a class="dropdown-item status-change" href="#" data-id="{{ task.id }}" data-status="in_progress"><i class="bi bi-arrow-repeat me-2" style="color:#818cf8"></i>In Progress</a></li>
+                      <li><a class="dropdown-item status-change" href="#" data-id="{{ task.id }}" data-status="done"><i class="bi bi-check2-all me-2" style="color:var(--done)"></i>Done</a></li>
+                    </ul>
+                  </div>
+                  <a href="{% url 'edit_task' task.id %}" class="btn btn-ghost btn-sm" title="Edit">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <form method="post" action="{% url 'delete_task' task.id %}" class="d-inline" onsubmit="return confirm('Delete this task?')">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-ghost btn-sm" title="Delete" style="color:var(--urgent)">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <i class="bi bi-clipboard-check empty-icon"></i>
+          <h5 class="fw-700" style="font-family:'Syne',sans-serif;">No tasks found</h5>
+          <p style="color:var(--muted)">{% if search_q %}No results for "{{ search_q }}"{% else %}Create your first task to get started{% endif %}</p>
+          <button class="btn btn-accent px-4 mt-2" data-bs-toggle="modal" data-bs-target="#addTaskModal">
+            <i class="bi bi-plus-lg me-2"></i>Add Task
+          </button>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Add Task Modal -->
+<div class="modal fade" id="addTaskModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-700" style="font-family:'Syne',sans-serif;"><i class="bi bi-plus-circle me-2" style="color:var(--accent)"></i>New Task</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" action="{% url 'add_task' %}">
+        {% csrf_token %}
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Title <span style="color:var(--urgent)">*</span></label>
+            {{ task_form.title }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            {{ task_form.description }}
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-6">
+              <label class="form-label">Priority</label>
+              {{ task_form.priority }}
+            </div>
+            <div class="col-6">
+              <label class="form-label">Status</label>
+              {{ task_form.status }}
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label">Category</label>
+              {{ task_form.category }}
+            </div>
+            <div class="col-6">
+              <label class="form-label">Due Date</label>
+              {{ task_form.due_date }}
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-accent px-4">Create Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Add Category Modal -->
+<div class="modal fade" id="addCategoryModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-700" style="font-family:'Syne',sans-serif;"><i class="bi bi-tag me-2" style="color:var(--accent)"></i>New Category</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" action="{% url 'add_category' %}">
+        {% csrf_token %}
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Name</label>
+            {{ category_form.name }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Color</label>
+            {{ category_form.color }}
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-accent px-4">Add</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+

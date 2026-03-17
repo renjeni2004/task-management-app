@@ -1,0 +1,189 @@
+{% extends 'taskapp/base.html' %}
+{% block title %}Analytics — TaskFlow{% endblock %}
+
+
+
+{% block content %}
+<div class="container-fluid" style="max-width:1200px; padding:2rem 1.5rem;">
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+    <div>
+      <h2 class="fw-800 mb-1" style="font-family:'Syne',sans-serif;">Analytics</h2>
+      <p class="text-muted mb-0 small">Your productivity at a glance</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'dashboard' %}" class="btn btn-ghost"><i class="bi bi-list-task me-2"></i>List View</a>
+      <a href="{% url 'kanban' %}" class="btn btn-ghost"><i class="bi bi-kanban me-2"></i>Kanban</a>
+    </div>
+  </div>
+
+  <!-- Top Metrics -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="chart-card text-center">
+        <div class="metric-big" style="color:var(--accent)">{{ total }}</div>
+        <div class="small mt-1" style="color:var(--muted)">Total Tasks</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="chart-card text-center">
+        <div class="metric-big" style="color:var(--done)">{{ done_count }}</div>
+        <div class="small mt-1" style="color:var(--muted)">Completed</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="chart-card text-center">
+        <div class="metric-big" style="color:var(--urgent)">{{ overdue_count }}</div>
+        <div class="small mt-1" style="color:var(--muted)">Overdue</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="chart-card text-center">
+        <div class="metric-big" style="color:var(--todo)">{{ completion_rate }}%</div>
+        <div class="small mt-1" style="color:var(--muted)">Completion Rate</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Status Chart -->
+    <div class="col-md-6">
+      <div class="chart-card">
+        <h6 class="fw-700 mb-4" style="font-family:'Syne',sans-serif;">Tasks by Status</h6>
+        <canvas id="statusChart" height="220"></canvas>
+      </div>
+    </div>
+
+    <!-- Priority Chart -->
+    <div class="col-md-6">
+      <div class="chart-card">
+        <h6 class="fw-700 mb-4" style="font-family:'Syne',sans-serif;">Tasks by Priority</h6>
+        <canvas id="priorityChart" height="220"></canvas>
+      </div>
+    </div>
+
+    <!-- Category Breakdown -->
+    <div class="col-md-6">
+      <div class="chart-card">
+        <h6 class="fw-700 mb-3" style="font-family:'Syne',sans-serif;">Category Breakdown</h6>
+        {% if category_stats %}
+          {% for cat in category_stats %}
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="small fw-500">{% if cat.category__name %}{{ cat.category__name }}{% else %}Uncategorized{% endif %}</span>
+              <span class="small" style="color:var(--muted)">{{ cat.count }} tasks</span>
+            </div>
+            <div class="progress-bar-custom">
+              <div class="progress-fill" style="width:{% widthratio cat.count total 100 %}%;background:var(--accent);"></div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p style="color:var(--muted)" class="small">No categories yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Overdue Tasks -->
+    <div class="col-md-6">
+      <div class="chart-card">
+        <h6 class="fw-700 mb-3" style="font-family:'Syne',sans-serif;">
+          Overdue Tasks
+          {% if overdue_tasks %}<span class="overdue-badge ms-2">{{ overdue_count }}</span>{% endif %}
+        </h6>
+        {% if overdue_tasks %}
+          {% for task in overdue_tasks %}
+          <div class="d-flex align-items-center justify-content-between py-2" style="border-bottom:1px solid var(--border);">
+            <div>
+              <div class="fw-500 small">{{ task.title }}</div>
+              <div class="small" style="color:var(--urgent)"><i class="bi bi-calendar-x me-1"></i>Due {{ task.due_date }}</div>
+            </div>
+            <a href="{% url 'edit_task' task.id %}" class="btn btn-ghost btn-sm"><i class="bi bi-pencil"></i></a>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="text-center py-4">
+            <i class="bi bi-check-circle" style="font-size:2.5rem;color:var(--done);opacity:.6;"></i>
+            <p class="small mt-2 mb-0" style="color:var(--muted)">No overdue tasks 🎉</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Weekly Activity -->
+    <div class="col-12">
+      <div class="chart-card">
+        <h6 class="fw-700 mb-4" style="font-family:'Syne',sans-serif;">Tasks Created — Last 7 Days</h6>
+        <canvas id="activityChart" height="100"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+Chart.defaults.color = '#6b7280';
+Chart.defaults.borderColor = '#252a3a';
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+
+// Status doughnut
+new Chart(document.getElementById('statusChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['To Do', 'In Progress', 'Done'],
+    datasets: [{
+      data: [{{ todo_count }}, {{ in_progress_count }}, {{ done_count }}],
+      backgroundColor: ['rgba(245,158,11,.7)', 'rgba(99,102,241,.7)', 'rgba(16,185,129,.7)'],
+      borderColor: ['#f59e0b', '#6366f1', '#10b981'],
+      borderWidth: 2,
+    }]
+  },
+  options: {
+    plugins: { legend: { position: 'bottom', labels: { padding: 16, usePointStyle: true } } },
+    cutout: '65%',
+  }
+});
+
+// Priority bar chart
+new Chart(document.getElementById('priorityChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Urgent', 'High', 'Medium', 'Low'],
+    datasets: [{
+      data: [{{ urgent_count }}, {{ high_count }}, {{ medium_count }}, {{ low_count }}],
+      backgroundColor: ['rgba(239,68,68,.7)', 'rgba(249,115,22,.7)', 'rgba(234,179,8,.7)', 'rgba(34,197,94,.7)'],
+      borderColor: ['#ef4444', '#f97316', '#eab308', '#22c55e'],
+      borderWidth: 2,
+      borderRadius: 8,
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+  }
+});
+
+// Activity line chart
+new Chart(document.getElementById('activityChart'), {
+  type: 'line',
+  data: {
+    labels: {{ week_labels|safe }},
+    datasets: [{
+      label: 'Tasks Created',
+      data: {{ week_data|safe }},
+      borderColor: '#7c6af7',
+      backgroundColor: 'rgba(124,106,247,.1)',
+      fill: true,
+      tension: 0.4,
+      pointBackgroundColor: '#7c6af7',
+      pointRadius: 5,
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+  }
+});
+</script>
+{% endblock %}
